@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process';
-import {existsSync, readdirSync} from 'node:fs';
+import {existsSync, readdirSync, unlinkSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(process.argv[2] || '.next/static');
@@ -8,6 +8,10 @@ const cli=join(home,'node_modules/bla-agents/dist/cli.js');
 if (!existsSync(join(root,'chunks'))) throw Error('Dossier Next.js attendu avec chunks');
 function check(dir){
  for(const f of readdirSync(dir,{withFileTypes:true})){
+  if(process.env.VERCEL==='1' && root===resolve('.next/static') && f.isFile() && /\.(js|css)\.map$/i.test(f.name)){
+    unlinkSync(join(dir,f.name));
+    continue;
+  }
   if(f.isSymbolicLink() || /\.map(?:\.gz|\.br)?$/i.test(f.name)) throw Error('Publication bloquée : '+join(dir,f.name));
   if(f.isDirectory()) check(join(dir,f.name));
  }
